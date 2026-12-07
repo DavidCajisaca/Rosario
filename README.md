@@ -41,6 +41,7 @@ npm run build
 firebase deploy --only hosting
 El archivo firebase.json redirige todas las rutas a index.html para soportar la navegación
 SPA de Angular al recargar rutas como /servicios, /mis-reservas o /admin.
+
 ## 6. Estructura
 ```
 prototipo-html/       # Prototipo HTML/CSS/JS inicial (evidencia de fundamentos)

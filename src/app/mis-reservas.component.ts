@@ -9,38 +9,46 @@ import { DatosService, Reserva } from './datos.service';
   imports: [CommonModule, RouterLink],
   template: `
     <section class="contenedor pagina">
-      <h1>Mis reservas</h1>
+  <h1>Mis reservas</h1>
 
-      <div *ngIf="!datos.autenticado; else lista" class="tarjeta">
-        <p>Debes iniciar sesión para ver tus reservas.</p>
-        <a routerLink="/login" class="btn btn-primario">Ir a ingresar</a>
+  @if (!datos.autenticado) {
+    <div class="tarjeta">
+      <p>Debes iniciar sesión para ver tus reservas.</p>
+      <a routerLink="/login" class="btn btn-primario">Ir a ingresar</a>
+    </div>
+  } @else {
+    @if (error) {
+      <p class="error-campo">{{ error }}</p>
+    }
+
+    @if (misReservas.length === 0) {
+      <div class="vacio">
+        <h2>Aún no tienes reservas</h2>
+        <a routerLink="/servicios" class="btn btn-primario">Hacer una reserva</a>
       </div>
-
-      <ng-template #lista>
-        <p class="error-campo" *ngIf="error">{{ error }}</p>
-
-        <div *ngIf="misReservas.length === 0" class="vacio">
-          <h2>Aún no tienes reservas</h2>
-          <a routerLink="/servicios" class="btn btn-primario">Hacer una reserva</a>
-        </div>
-
-        <div class="lista-reservas">
-          <article class="tarjeta reserva" *ngFor="let r of misReservas">
+    } @else {
+      <div class="lista-reservas">
+        @for (r of misReservas; track r.id) {
+          <article class="tarjeta reserva">
             <div>
               <h3>{{ r.servicioNombre }}</h3>
               <p class="meta">{{ r.fecha }} a las {{ r.hora }} · {{ r.recurso }}</p>
               <span class="estado estado-{{ r.estado }}">{{ r.estado }}</span>
             </div>
 
-            <div class="reserva-acciones" *ngIf="r.estado === 'CONFIRMADA'">
-              <button type="button" class="btn btn-peligro btn-peq" (click)="cancelar(r)">
-                Cancelar
-              </button>
-            </div>
+            @if (r.estado === 'CONFIRMADA') {
+              <div class="reserva-acciones">
+                <button type="button" class="btn btn-peligro btn-peq" (click)="cancelar(r)">
+                  Cancelar
+                </button>
+              </div>
+            }
           </article>
-        </div>
-      </ng-template>
-    </section>
+        }
+      </div>
+    }
+  }
+</section>
   `,
 })
 export class MisReservasComponent {

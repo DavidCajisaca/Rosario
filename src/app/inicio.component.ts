@@ -8,14 +8,15 @@ import { DatosService } from './datos.service';
   imports: [RouterLink],
   template: `
     <section>
-    <div class="banner">
-  <img
-    src="../iglesia.jpg"
-    alt="Iglesia Santísimo Rosario"
-    class="banner-img"
-  />
-</div>
-</section>
+      <div class="banner">
+        <img
+          src="/iglesia.jpg"
+          alt="Iglesia Santísimo Rosario"
+          class="banner-img"
+        />
+      </div>
+    </section>
+
     <section class="hero">
       <div class="contenedor">
         <h1>{{ datos.parroquia.nombre }}</h1>
@@ -24,7 +25,6 @@ import { DatosService } from './datos.service';
           <a routerLink="/servicios" class="btn btn-primario">Ver servicios</a>
           <a routerLink="/mis-reservas" class="btn btn-claro">Mis reservas</a>
         </div>
-        <div class="cuentas"></div>
       </div>
     </section>
 

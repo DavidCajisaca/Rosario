@@ -23,14 +23,22 @@ import { DatosService } from './datos.service';
         <nav class="nav" [class.abierto]="menuAbierto">
           <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="menuAbierto = false">Inicio</a>
           <a routerLink="/servicios" routerLinkActive="activo" (click)="menuAbierto = false">Servicios</a>
-          <a *ngIf="datos.autenticado" routerLink="/mis-reservas" routerLinkActive="activo" (click)="menuAbierto = false">Mis reservas</a>
-          <a *ngIf="datos.esAdmin" routerLink="/admin" routerLinkActive="activo" (click)="menuAbierto = false">Administración</a>
 
-          <span *ngIf="datos.autenticado" class="nav-usuario">{{ datos.usuarioActual?.nombre }}</span>
-          <button *ngIf="datos.autenticado" type="button" class="btn btn-linea btn-peq" (click)="salir()">Cerrar sesión</button>
+          @if (datos.autenticado) {
+            <a routerLink="/mis-reservas" routerLinkActive="activo" (click)="menuAbierto = false">Mis reservas</a>
+          }
 
-          <a *ngIf="!datos.autenticado" routerLink="/login" (click)="menuAbierto = false">Ingresar</a>
-          <a *ngIf="!datos.autenticado" routerLink="/registro" class="btn btn-primario btn-peq" (click)="menuAbierto = false">Crear cuenta</a>
+          @if (datos.esAdmin) {
+            <a routerLink="/admin" routerLinkActive="activo" (click)="menuAbierto = false">Administración</a>
+          }
+
+          @if (datos.autenticado) {
+            <span class="nav-usuario">{{ datos.usuarioActual?.nombre }}</span>
+            <button type="button" class="btn btn-linea btn-peq" (click)="salir()">Cerrar sesión</button>
+          } @else {
+            <a routerLink="/login" (click)="menuAbierto = false">Ingresar</a>
+            <a routerLink="/registro" class="btn btn-primario btn-peq" (click)="menuAbierto = false">Crear cuenta</a>
+          }
         </nav>
       </div>
     </header>

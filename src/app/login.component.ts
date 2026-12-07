@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { DatosService } from './datos.service';
@@ -7,7 +6,7 @@ import { DatosService } from './datos.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink],
   template: `
     <section class="contenedor pagina estrecho">
       <h1>Ingresar</h1>
@@ -23,7 +22,9 @@ import { DatosService } from './datos.service';
           <input type="password" name="clave" [(ngModel)]="clave" required />
         </div>
 
-        <p class="error-campo" *ngIf="error">{{ error }}</p>
+        @if (error) {
+      <p class="error-campo">{{ error }}</p>
+    }
 
         <button type="submit" class="btn btn-primario">Iniciar sesión</button>
 

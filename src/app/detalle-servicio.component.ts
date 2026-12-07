@@ -9,46 +9,56 @@ import { DatosService, Servicio } from './datos.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <section class="contenedor pagina" *ngIf="servicio; else noExiste">
-      <a routerLink="/servicios" class="volver">Volver a servicios</a>
-      <h1>{{ servicio.nombre }}</h1>
-      <p>{{ servicio.descripcion }}</p>
-      <p class="meta">
-        Duración: {{ servicio.duracionMin }} min · {{ servicio.tipoRecurso }}: {{ servicio.recurso }}
-      </p>
+   @if (servicio) {
+  <section class="contenedor pagina">
+    <a routerLink="/servicios" class="volver">Volver a servicios</a>
+    <h1>{{ servicio.nombre }}</h1>
+    <p>{{ servicio.descripcion }}</p>
+    <p class="meta">
+      Duración: {{ servicio.duracionMin }} min · {{ servicio.tipoRecurso }}: {{ servicio.recurso }}
+    </p>
 
-      <div class="tarjeta">
-        <h2>Reservar</h2>
-        <label>Fecha</label>
-        <input type="date" [min]="hoy" [(ngModel)]="fecha" (change)="horaElegida = ''" />
+    <div class="tarjeta">
+      <h2>Reservar</h2>
+      <label>Fecha</label>
+      <input type="date" [min]="hoy" [(ngModel)]="fecha" (change)="horaElegida = ''" />
 
-        <h3>Horarios disponibles</h3>
-        <div class="horarios" *ngIf="fecha; else pedirFecha">
-          <button
-            type="button"
-            class="hora"
-            *ngFor="let h of datos.horasDisponibles(servicio, fecha)"
-            [class.elegida]="horaElegida === h"
-            (click)="horaElegida = h"
-          >
-            {{ h }}
-          </button>
+      <h3>Horarios disponibles</h3>
+      @if (fecha) {
+        <div class="horarios">
+          @for (h of datos.horasDisponibles(servicio, fecha); track h) {
+            <button
+              type="button"
+              class="hora"
+              [class.elegida]="horaElegida === h"
+              (click)="horaElegida = h"
+            >
+              {{ h }}
+            </button>
+          } @empty {
+            <p class="meta">No hay horarios disponibles para esta fecha.</p>
+          }
         </div>
-        <ng-template #pedirFecha><p class="meta">Elige una fecha primero.</p></ng-template>
+      } @else {
+        <p class="meta">Elige una fecha primero.</p>
+      }
 
-        <p class="error-campo" *ngIf="mensajeError">{{ mensajeError }}</p>
-        <p class="alerta alerta-ok" *ngIf="mensajeOk">{{ mensajeOk }}</p>
+      @if (mensajeError) {
+        <p class="error-campo">{{ mensajeError }}</p>
+      }
+      @if (mensajeOk) {
+        <p class="alerta alerta-ok">{{ mensajeOk }}</p>
+      }
 
-        <button type="button" class="btn btn-primario" (click)="reservar()">Confirmar reserva</button>
-      </div>
-    </section>
-
-    <ng-template #noExiste>
-      <section class="contenedor pagina">
-        <p>Servicio no encontrado.</p>
-        <a routerLink="/servicios" class="btn btn-primario">Ver servicios</a>
-      </section>
-    </ng-template>
+      <button type="button" class="btn btn-primario" (click)="reservar()">Confirmar reserva</button>
+    </div>
+  </section>
+} @else {
+  <section class="contenedor pagina">
+    <p>Servicio no encontrado.</p>
+    <a routerLink="/servicios" class="btn btn-primario">Ver servicios</a>
+  </section>
+}
   `,
 })
 
