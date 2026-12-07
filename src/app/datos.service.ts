@@ -13,13 +13,15 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  getDocs,
   onSnapshot,
+  query,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
+
 import { auth, db } from './firebase';
 
 export interface Recurso {
@@ -190,40 +192,47 @@ tipoRecurso: d.data()['tipoRecurso'] || d.data()['tipo'] || 'Recurso',
     this.stopReservas?.();
     if (!this.usuarioActual) return;
 
-    this.stopReservas = onSnapshot(collection(db, 'reservas'), snap => {
-      const todas = snap.docs.map(d => {
-        const data = d.data();
-        const ini: Timestamp | undefined = data['inicio'];
-        const fin: Timestamp | undefined = data['fin'];
-        const inicioMs = ini ? ini.toMillis() : 0;
-        const finMs = fin ? fin.toMillis() : 0;
-        const fechaObj = new Date(inicioMs);
-        const fecha = data['fecha'] || fechaObj.toISOString().slice(0, 10);
-        const hora =
-          data['hora'] ||
-          `${String(fechaObj.getHours()).padStart(2, '0')}:${String(fechaObj.getMinutes()).padStart(2, '0')}`;
+    const refReservas = collection(db, 'reservas');
+    const consulta = this.esAdmin
+      ? refReservas
+      : query(refReservas, where('clienteId', '==', this.usuarioActual.uid));
 
-        return {
-          id: d.id,
-          servicioId: data['servicioId'] || '',
-          servicioNombre: data['servicioNombre'] || '',
-          clienteId: data['clienteId'] || '',
-          recursoId: data['recursoId'] || '',
-          recurso: data['recurso'] || '',
-          duracionMin: Number(data['duracionMin'] || 30),
-          fecha,
-          hora,
-          usuario: data['usuario'] || '',
-          estado: (data['estado'] || 'CONFIRMADA') as Reserva['estado'],
-          inicioMs,
-          finMs,
-        };
-      });
+    this.stopReservas = onSnapshot(
+      consulta,
+      snap => {
+        this.reservas = snap.docs.map(d => {
+          const data = d.data();
+          const ini: Timestamp | undefined = data['inicio'];
+          const fin: Timestamp | undefined = data['fin'];
+          const inicioMs = ini ? ini.toMillis() : 0;
+          const finMs = fin ? fin.toMillis() : 0;
+          const fechaObj = new Date(inicioMs);
+          const fecha = data['fecha'] || fechaObj.toISOString().slice(0, 10);
+          const hora =
+            data['hora'] ||
+            `${String(fechaObj.getHours()).padStart(2, '0')}:${String(fechaObj.getMinutes()).padStart(2, '0')}`;
 
-      this.reservas = this.esAdmin
-        ? todas
-        : todas.filter(r => r.clienteId === this.usuarioActual?.uid);
-    });
+          return {
+            id: d.id,
+            servicioId: data['servicioId'] || '',
+            servicioNombre: data['servicioNombre'] || '',
+            clienteId: data['clienteId'] || '',
+            recursoId: data['recursoId'] || '',
+            recurso: data['recurso'] || '',
+            duracionMin: Number(data['duracionMin'] || 30),
+            fecha,
+            hora,
+            usuario: data['usuario'] || '',
+            estado: (data['estado'] || 'CONFIRMADA') as Reserva['estado'],
+            inicioMs,
+            finMs,
+          };
+        });
+      },
+      err => {
+        console.error('Error al escuchar reservas en Firestore:', err);
+      }
+    );
   }
 
   async loginCorreo(correo: string, clave: string): Promise<string> {
